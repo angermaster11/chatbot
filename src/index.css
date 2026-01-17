@@ -1,0 +1,455 @@
+@import "tailwindcss";
+
+/* Premium Black, White & Grey Color Palette */
+:root {
+  --black: #000000;
+  --dark-grey: #1a1a1a;
+  --grey-900: #212121;
+  --grey-800: #303030;
+  --grey-700: #424242;
+  --grey-600: #616161;
+  --grey-500: #757575;
+  --grey-400: #9e9e9e;
+  --grey-300: #bdbdbd;
+  --grey-200: #e0e0e0;
+  --grey-100: #f5f5f5;
+  --white: #ffffff;
+  --accent: #000000;
+  --accent-light: #2a2a2a;
+  --glow: rgba(0, 0, 0, 0.3);
+}
+
+/* Animations */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 0, 0, 0.2), 0 0 40px rgba(0, 0, 0, 0.15); }
+  50% { box-shadow: 0 0 30px rgba(0, 0, 0, 0.25), 0 0 60px rgba(0, 0, 0, 0.2); }
+}
+
+@keyframes blob {
+  0%, 100% { border-radius: 60% 40% 30% 70%/60% 30% 70% 40%; }
+  50% { border-radius: 30% 60% 70% 40%/50% 60% 30% 60%; }
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-8px); }
+}
+
+/* Hide scrollbar but keep functionality */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { 
+  background: linear-gradient(180deg, var(--accent), var(--steel)); 
+  border-radius: 10px; 
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Background with animated mesh gradient */
+.app-bg {
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #121212 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.app-bg::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(0, 0, 0, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(128, 128, 128, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(100, 100, 100, 0.05) 0%, transparent 40%);
+  animation: gradient-flow 15s ease infinite;
+  pointer-events: none;
+}
+
+/* Light mode background */
+.app-bg-light {
+  background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 50%, #f0f0f0 100%);
+}
+
+.app-bg-light::before {
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(0, 0, 0, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(128, 128, 128, 0.03) 0%, transparent 50%);
+}
+
+/* Glass morphism cards */
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Premium sidebar */
+.sidebar-premium {
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.98) 0%, rgba(20, 20, 20, 0.95) 100%);
+  backdrop-filter: blur(30px);
+}
+
+.sidebar-premium-light {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  backdrop-filter: blur(30px);
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Gradient text - Black to Dark Grey */
+.text-gradient {
+  background: linear-gradient(135deg, #1a1a1a 0%, #3a3a3a 50%, #1a1a1a 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Premium buttons */
+.btn-glow {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-glow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-glow:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4), 0 0 30px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%);
+}
+
+.btn-glow:hover::before {
+  left: 100%;
+}
+
+.btn-glow:active {
+  transform: translateY(-1px);
+}
+
+/* Session cards */
+.session-card {
+  background: transparent;
+  border-radius: 16px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.session-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.session-card.active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Message bubbles */
+.msg-user {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  border-radius: 24px 24px 8px 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.msg-user::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  background: inherit;
+  border-radius: 0 0 0 20px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.msg-bot {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  border-radius: 24px 24px 24px 8px;
+  position: relative;
+}
+
+.msg-bot-light {
+  background: #f3f4f6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-radius: 24px 24px 24px 8px;
+}
+
+/* Input field premium */
+.input-premium {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.input-premium:focus {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.input-premium-light {
+  background: #f9fafb;
+  border-radius: 20px;
+}
+
+.input-premium-light:focus {
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Icon buttons */
+.icon-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.95);
+  transform: scale(1.08);
+}
+
+.icon-btn-light {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(0, 0, 0, 0.06);
+  color: #374151;
+}
+
+.icon-btn-light:hover {
+  background: rgba(0, 0, 0, 0.12);
+  color: #111827;
+  transform: scale(1.08);
+}
+
+/* Send button */
+.send-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.send-btn:hover:not(:disabled) {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%);
+}
+
+.send-btn:disabled {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Typing indicator */
+.typing-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #505050, #707070);
+  animation: typing-bounce 1.4s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Welcome card animations */
+.welcome-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 20px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
+}
+
+.welcome-card-light {
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: 20px;
+}
+
+.welcome-card-light:hover {
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+}
+
+/* Logo animation */
+.logo-animate {
+  animation: float 6s ease-in-out infinite;
+}
+
+.logo-ring {
+  position: absolute;
+  inset: -10px;
+  border: 2px solid rgba(99, 102, 241, 0.3);
+  border-radius: 50%;
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Avatar with status */
+.avatar-online::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  background: #22c55e;
+  border: 2px solid #0f0f1a;
+  border-radius: 50%;
+  animation: glow-pulse 2s infinite;
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+}
+
+/* Modal content */
+.modal-glass {
+  background: linear-gradient(135deg, #18181b 0%, #1f1f23 100%);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-glass-light {
+  background: #ffffff;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+}
+
+/* Settings option */
+.settings-option {
+  padding: 14px 16px;
+  border-radius: 14px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.settings-option:hover {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+/* Theme toggle pills */
+.theme-pill {
+  padding: 12px 24px;
+  border-radius: 14px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-pill.active {
+  background: linear-gradient(135deg, #1f2937, #111827);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.theme-pill:not(.active) {
+  background: rgba(0, 0, 0, 0.05);
+  color: #6b7280;
+}
+
+.theme-pill:not(.active):hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: #374151;
+}
+
+/* Decorative blobs */
+.blob-1 {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: linear-gradient(135deg, rgba(50, 50, 50, 0.1), rgba(80, 80, 80, 0.08));
+  filter: blur(80px);
+  animation: blob 20s ease-in-out infinite;
+  top: -100px;
+  right: -100px;
+  pointer-events: none;
+}
+
+.blob-2 {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, rgba(100, 100, 100, 0.1), rgba(50, 50, 50, 0.08));
+  filter: blur(60px);
+  animation: blob 15s ease-in-out infinite reverse;
+  bottom: -50px;
+  left: -50px;
+  pointer-events: none;
+}
