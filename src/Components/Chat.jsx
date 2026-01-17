@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 const ModernChatUI = () => {
   // State management
   const [messages, setMessages] = useState([
-    { id: 1, text: 'Hello! 👋 I\'m COSMO, your multilingual university assistant.\n\n🌐 I can help you in:\n• English\n• हिंदी (Hindi)\n• Hinglish\n• मराठी (Marathi)\n• தமிழ் (Tamil)\n\nJust type in your preferred language!', sender: 'bot' }
+    { id: 1, text: 'Hello! How can I help you today?', sender: 'bot' }
   ]);
   const [input, setInput] = useState({
     input: "",
@@ -27,7 +27,7 @@ const ModernChatUI = () => {
         id: 1, 
         title: 'Getting Started', 
         createdAt: new Date().toISOString(),
-        messages: [{ id: 1, text: 'Hello! 👋 I\'m COSMO, your multilingual university assistant.\n\n🌐 I can help you in:\n• English\n• हिंदी (Hindi)\n• Hinglish\n• मराठी (Marathi)\n• தமிழ் (Tamil)\n\nJust type in your preferred language!', sender: 'bot' }] 
+        messages: [{ id: 1, text: 'Hello! How can I help you today?', sender: 'bot' }] 
       }
     ];
   });
@@ -281,85 +281,61 @@ const ModernChatUI = () => {
     }
   };
 
-  // ============== DEEPGRAM SPEECH-TO-TEXT ==============
-  const wsRef = useRef(null);
-  const audioCtxRef = useRef(null);
-  const processorRef = useRef(null);
-  const [sttTranscript, setSttTranscript] = useState("");
-
-  const float32ToPCM16 = (buffer) => {
-    const pcm16 = new Int16Array(buffer.length);
-    for (let i = 0; i < buffer.length; i++) {
-      pcm16[i] = Math.max(-1, Math.min(1, buffer[i])) * 32767;
-    }
-    return pcm16;
-  };
-
   const toggleMic = async () => {
   if (!micActive) {
     try {
       setError('');
-      setSttTranscript('');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      let audioChunks = [];
       
-      // Connect to Deepgram STT WebSocket
-      const ws = new WebSocket('ws://localhost:5000/ws/stt?lang=hinglish');
-      wsRef.current = ws;
-      
-      ws.onopen = () => {
-        console.log('✅ Deepgram STT connected');
+      mediaRecorder.ondataavailable = (event) => {
+        audioChunks.push(event.data);
       };
       
-      ws.onmessage = (e) => {
+      mediaRecorder.onstop = async () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        
         try {
-          const data = JSON.parse(e.data);
-          if (data.transcript) {
-            if (data.is_final) {
-              setSttTranscript(prev => (prev ? prev + ' ' : '') + data.transcript);
-              // Update input field with transcript
-              setInput(prev => ({ 
-                ...prev, 
-                input: (prev.input ? prev.input + ' ' : '') + data.transcript 
-              }));
-            }
+          // Convert to MP3 (simplified - you'd need proper conversion)
+          const audioBuffer = await audioBlob.arrayBuffer();
+          // Here you would typically use a library to convert to MP3
+          // For demo, we'll just send the WAV file
+          
+          const formData = new FormData();
+          formData.append('audio', new Blob([audioBuffer], { type: 'audio/wav' }), 'recording.wav');
+          
+          const response = await axios.post('http://localhost:5000/convert', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+          
+          if (response.data.message) {
+            setInput(prev => ({ ...prev, input: response.data.message }));
+            handleSend();
           }
-        } catch {
-          // Fallback for plain text
-          if (e.data?.trim()) {
-            setSttTranscript(prev => prev + ' ' + e.data);
-            setInput(prev => ({ ...prev, input: prev.input + ' ' + e.data }));
-          }
+        } catch (err) {
+          console.error('Audio conversion error:', err);
+          setError('Failed to convert speech to text');
         }
       };
       
-      ws.onerror = () => {
-        setError('STT connection failed');
+      mediaRecorder.start();
+      setMicActive(true);
+      
+      // Stop recording after 5 seconds of silence or when button clicked again
+      const stopRecording = () => {
+        if (mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+          stream.getTracks().forEach(track => track.stop());
+        }
         setMicActive(false);
       };
       
-      ws.onclose = () => {
-        console.log('🔌 STT disconnected');
-      };
+      // Auto-stop after 30 seconds max
+      const timeoutId = setTimeout(stopRecording, 30000);
       
-      // Get microphone stream
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micRef.current = { stream };
-      
-      // Create audio context for real-time processing
-      audioCtxRef.current = new AudioContext({ sampleRate: 16000 });
-      const source = audioCtxRef.current.createMediaStreamSource(stream);
-      
-      processorRef.current = audioCtxRef.current.createScriptProcessor(2048, 1, 1);
-      processorRef.current.onaudioprocess = (e) => {
-        if (wsRef.current?.readyState === WebSocket.OPEN) {
-          const input = e.inputBuffer.getChannelData(0);
-          wsRef.current.send(float32ToPCM16(input).buffer);
-        }
-      };
-      
-      source.connect(processorRef.current);
-      processorRef.current.connect(audioCtxRef.current.destination);
-      
-      setMicActive(true);
+      // Store these so we can clean up
+      micRef.current = { mediaRecorder, stream, timeoutId, stopRecording };
       
     } catch (err) {
       console.error('Microphone access error:', err);
@@ -367,25 +343,9 @@ const ModernChatUI = () => {
       setMicActive(false);
     }
   } else {
-    // Stop recording and cleanup
-    if (micRef.current?.stream) {
-      micRef.current.stream.getTracks().forEach(track => track.stop());
-    }
-    if (processorRef.current) {
-      processorRef.current.disconnect();
-    }
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close();
-    }
-    if (wsRef.current) {
-      wsRef.current.close();
-    }
-    
-    setMicActive(false);
-    
-    // Auto-send if there's transcript
-    if (input.input?.trim()) {
-      setTimeout(() => handleSend(), 100);
+    // Stop recording
+    if (micRef.current) {
+      micRef.current.stopRecording();
     }
   }
 };
@@ -554,15 +514,6 @@ const ModernChatUI = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Voice Agent - Continuous Conversation */}
-            <button
-              onClick={() => navigate('/agent')}
-              className={`${darkMode ? 'icon-btn' : 'icon-btn-light'} relative group`}
-              title="Voice Agent (Continuous)"
-            >
-              <span className="text-lg">🤖</span>
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-            </button>
             <button
               onClick={() => navigate('/speech')}
               className={`${darkMode ? 'icon-btn' : 'icon-btn-light'}`}
